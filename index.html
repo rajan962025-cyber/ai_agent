@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="WorldClass AI Builder Pro – Enterprise multi‑agent platform. Build web, mobile & 3D apps instantly with autonomous AI agents.">
+    <meta name="keywords" content="AI Builder, No-Code, Low-Code, React, Three.js, Enterprise AI, Web Development, Full Stack">
+    <meta name="author" content="WorldClass AI">
+    <meta name="theme-color" content="#0f172a">
+    <!-- Open Graph / SEO -->
+    <meta property="og:title" content="WorldClass AI Builder Pro">
+    <meta property="og:description" content="Build complex full‑stack applications with collaborative AI agents.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ai-builder.worldclass">
+    <meta property="og:image" content="https://placehold.co/1200x630/6366f1/ffffff?text=AI+Builder+Pro">
+    <title>WorldClass AI Builder Pro | Enterprise Dashboard</title>
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        primary: { 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5' },
+                        dark: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' }
+                    },
+                    animation: {
+                        float: 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-in': 'slideIn 0.3s ease-out',
+                    },
+                    keyframes: {
+                        float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } },
+                        slideIn: { from: { transform: 'translateX(100%)' }, to: { transform: 'translateX(0)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Variables & Glassmorphism */
+        :root {
+            --bg-primary: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --text-primary: #0f172a;
+        }
+        .dark {
+            --bg-primary: #0f172a;
+            --glass-bg: rgba(15, 23, 42, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+        }
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+        /* Ambient background */
+        .ambient-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 10% 20%, rgba(99,102,241,0.15) 0%, transparent 40%),
+                        radial-gradient(circle at 90% 80%, rgba(16,185,129,0.1) 0%, transparent 40%),
+                        radial-gradient(circle at 50% 50%, rgba(236,72,153,0.08) 0%, transparent 50%);
+            filter: blur(40px);
+        }
+        /* Glass panels */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .glass:hover { border-color: rgba(99, 102, 241, 0.3); background: color-mix(in srgb, var(--glass-bg) 90%, rgba(99,102,241,0.1)); }
+        .glass-sidebar { background: color-mix(in srgb, var(--bg-primary) 95%, transparent); backdrop-filter: blur(20px); border-right: 1px solid var(--glass-border); }
+
+        /* Custom scrollbar */
+        .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.5); border-radius: 3px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+
+        /* Button glow */
+        .btn-glow {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .btn-glow::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(to bottom right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%);
+            transform: rotate(45deg) translateY(-100%);
+            transition: transform 0.5s ease;
+        }
+        .btn-glow:hover::after { transform: rotate(45deg) translateY(0%); }
+        .btn-glow:hover { box-shadow: 0 0 25px rgba(99, 102, 241, 0.5); transform: translateY(-2px); }
+
+        /* Syntax highlighting */
+        .code-keyword { color: #c678dd; }
+        .code-function { color: #61afef; }
+        .code-string { color: #98c379; }
+        .code-comment { color: #5c6370; font-style: italic; }
+
+        /* File tree */
+        .file-tree-item { @apply flex items-center px-2 py-1.5 text-sm rounded-lg hover:bg-white/5 cursor-pointer transition-colors; }
+        .file-tree-icon { @apply w-6 text-gray-500; }
+
+        /* Modal overlay */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+            z-index: 100; display: none; align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+
+        /* Sidebar transition */
+        .sidebar-transition { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* Typing dots */
+        .typing-dot { animation: typing 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing { 0%,80%,100% { transform: scale(0); } 40% { transform: scale(1); } }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Ambient Background -->
+    <div class="ambient-bg"></div>
+
+    <!-- Modals -->
+    <div id="settings-modal" class="modal-overlay" onclick="if(event.target===this) toggleSettings()">
+        <div class="glass w-[90%] max-w-md p-6 rounded-2xl text-gray-200">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">Settings</h2>
+                <button onclick="toggleSettings()" class="p-1 hover:bg-white/10 rounded-lg"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-4">
+                <label class="flex items-center justify-between">
+                    <span>Dark Mode</span>
+                    <input type="checkbox" id="darkModeCheckbox" checked onchange="toggleTheme()" class="toggle">
+                </label>
+                <label class="flex items-center justify-between">
+                    <span>Auto-save projects</span>
+                    <input type="checkbox" checked class="toggle">
+                </label>
+                <label class="flex items-center justify-between">
+                    <span>Agent auto-suggest</span>
+                    <input type="checkbox" checked class="toggle">
+                </label>
+            </div>
+            <div class="mt-6 flex justify-end"><button onclick="toggleSettings()" class="px-4 py-2 bg-indigo-600 rounded-lg">Close</button></div>
+        </div>
+    </div>
+
+    <div id="profile-modal" class="modal-overlay" onclick="if(event.target===this) toggleProfile()">
+        <div class="glass w-80 p-6 rounded-2xl text-gray-200">
+            <div class="flex items-center space-x-3 mb-6">
+                <img src="https://ui-avatars.com/api/?name=Alex+Dev&background=6366f1&color=fff" class="w-12 h-12 rounded-full" alt="avatar">
+                <div><h3 class="font-bold">Alex Developer</h3><p class="text-xs text-gray-400">alex@worldclass.ai</p></div>
+            </div>
+            <div class="border-t border-white/10 pt-4 space-y-2">
+                <a href="#" class="flex items-center p-2 hover:bg-white/5 rounded-lg"><i class="fas fa-user w-6"></i> Profile</a>
+                <a href="#" class="flex items-center p-2 hover:bg-white/5 rounded-lg"><i class="fas fa-cog w-6"></i> Account</a>
+                <a href="#" class="flex items-center p-2 hover:bg-white/5 rounded-lg text-red-400"><i class="fas fa-sign-out-alt w-6"></i> Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex h-screen w-full">
+        <!-- Mobile Overlay (closes sidebar) -->
+        <div id="mobile-overlay" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden backdrop-blur-sm transition-opacity" onclick="closeSidebar()"></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-64 glass-sidebar transform -translate-x-full lg:translate-x-0 sidebar-transition flex flex-col h-full shadow-2xl lg:shadow-none">
+            <div class="h-16 flex items-center px-6 border-b border-white/5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mr-3 shadow-lg shadow-indigo-500/20">
+                    <i class="fas fa-cubes text-white text-sm"></i>
+                </div>
+                <div>
+                    <span class="text-lg font-bold tracking-tight text-white">AI Builder</span>
+                    <span class="text-xs bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 rounded ml-1 border border-indigo-500/20">PRO</span>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto custom-scroll">
+                <div class="mb-6">
+                    <p class="px-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Workspace</p>
+                    <a href="#" class="nav-item flex items-center px-3 py-2.5 text-sm font-medium rounded-xl bg-indigo-600/10 text-indigo-400 border border-indigo-500/20 transition-all group">
+                        <i class="fas fa-th-large w-6 group-hover:text-indigo-300"></i> Dashboard
+                    </a>
+                    <a href="#" class="nav-item flex items-center px-3 py-2.5 text-sm font-medium text-gray-400 rounded-xl hover:bg-white/5 hover:text-gray-200 transition-all mt-1 group">
+                        <i class="fas fa-folder-open w-6 group-hover:text-white transition-colors"></i> Projects
+                    </a>
+                    <a href="#" class="nav-item flex items-center px-3 py-2.5 text-sm font-medium text-gray-400 rounded-xl hover:bg-white/5 hover:text-gray-200 transition-all mt-1 group">
+                        <i class="fas fa-robot w-6 group-hover:text-white transition-colors"></i> AI Agents
+                    </a>
+                </div>
+                <div class="mb-6">
+                    <p class="px-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Resources</p>
+                    <a href="#" class="nav-item flex items-center px-3 py-2.5 text-sm font-medium text-gray-400 rounded-xl hover:bg-white/5 hover:text-gray-200 transition-all group">
+                        <i class="fas fa-database w-6 group-hover:text-white transition-colors"></i> Integrations
+                    </a>
+                    <a href="#" class="nav-item flex items-center px-3 py-2.5 text-sm font-medium text-gray-400 rounded-xl hover:bg-white/5 hover:text-gray-200 transition-all mt-1 group">
+                        <i class="fas fa-chart-line w-6 group-hover:text-white transition-colors"></i> Analytics
+                    </a>
+                </div>
+            </nav>
+            <div class="p-4 border-t border-white/5 bg-black/20">
+                <button onclick="toggleProfile()" class="flex items-center w-full p-2 rounded-xl hover:bg-white/5 transition-colors group">
+                    <div class="relative">
+                        <img src="https://ui-avatars.com/api/?name=Alex+Dev&background=6366f1&color=fff" class="w-9 h-9 rounded-full border border-white/10" alt="user">
+                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-[#0f172a] rounded-full"></span>
+                    </div>
+                    <div class="ml-3 text-left overflow-hidden">
+                        <p class="text-sm font-medium text-white truncate group-hover:text-indigo-300 transition-colors">Alex Developer</p>
+                        <p class="text-xs text-gray-500 truncate">Enterprise Plan</p>
+                    </div>
+                    <i class="fas fa-cog ml-auto text-gray-500 hover:text-white transition-colors" onclick="event.stopPropagation(); toggleSettings()"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col h-full w-full relative min-w-0">
+            <!-- Topbar -->
+            <header class="h-16 glass z-30 flex items-center justify-between px-4 lg:px-8 sticky top-0 backdrop-blur-xl border-b border-white/5">
+                <div class="flex items-center">
+                    <button id="sidebar-toggle" class="lg:hidden p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 mr-3 focus:outline-none" aria-label="Toggle sidebar">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <div class="flex items-center text-sm text-gray-400 font-medium">
+                        <span class="hidden sm:inline">Workspace</span>
+                        <i class="fas fa-chevron-right text-[10px] mx-2 opacity-50 hidden sm:inline"></i>
+                        <span class="text-white flex items-center gap-2"><i class="fas fa-bolt text-yellow-400 text-xs"></i> New Project</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3 md:space-x-4">
+                    <button id="theme-toggle" class="p-2 text-gray-400 hover:text-white transition-colors rounded-lg hover:bg-white/5" aria-label="Toggle theme">
+                        <i class="fas fa-moon"></i> <!-- updated via js -->
+                    </button>
+                    <div class="hidden md:block relative">
+                        <input type="text" placeholder="Search components..." class="bg-gray-900/50 border border-white/10 text-sm rounded-full pl-9 pr-4 py-1.5 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 w-48 transition-all text-gray-300">
+                        <i class="fas fa-search absolute left-3 top-2 text-gray-500 text-xs"></i>
+                    </div>
+                    <div class="h-6 w-px bg-white/10 mx-2"></div>
+                    <button class="relative p-2 text-gray-400 hover:text-white transition-colors rounded-lg hover:bg-white/5">
+                        <i class="far fa-bell text-lg"></i>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border border-[#0f172a]"></span>
+                    </button>
+                    <button class="hidden md:flex bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded-full text-sm font-medium transition-colors items-center shadow-lg shadow-indigo-500/20">
+                        <i class="fas fa-cloud-upload-alt mr-2"></i> Deploy
+                    </button>
+                </div>
+            </header>
+
+            <!-- Main Scrollable Area -->
+            <main class="flex-1 overflow-y-auto custom-scroll p-4 lg:p-8 scroll-smooth">
+                <!-- Hero / Brain Input -->
+                <div class="max-w-7xl mx-auto mb-8">
+                    <h1 class="text-3xl md:text-4xl font-bold mb-4 text-white">Construct your reality</h1>
+                    <p class="text-gray-400 max-w-2xl text-sm md:text-base mb-6">Type a prompt below. Our agent swarm will generate code, validate, and render previews.</p>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="brain-input" placeholder="e.g., Build a React dashboard with a 3D chart and authentication..." class="flex-1 bg-gray-900/50 border border-white/10 rounded-xl px-5 py-4 text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 text-base">
+                        <button id="brain-submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-xl font-medium transition-all shadow-lg shadow-indigo-500/30 flex items-center justify-center gap-2">
+                            <i class="fas fa-robot"></i> Generate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Agent Status Bar -->
+                <div class="max-w-7xl mx-auto mb-8">
+                    <div class="glass rounded-xl p-1.5 flex items-center justify-between flex-wrap gap-2 md:gap-4">
+                        <div class="px-4 py-2 flex items-center border-r border-white/5 pr-6">
+                            <div class="relative flex h-3 w-3 mr-3">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-500 uppercase font-bold tracking-wider">System Status</div>
+                                <div class="text-sm font-medium text-emerald-400">13 Agents Online</div>
+                            </div>
+                        </div>
+                        <div class="flex-1 flex gap-2 overflow-x-auto custom-scroll pb-1 md:pb-0 px-2">
+                            <div class="px-3 py-1.5 rounded-lg bg-white/5 text-xs text-gray-300 border border-white/5 whitespace-nowrap flex items-center hover:bg-white/10 transition-colors cursor-help" title="UI/UX Generator"><i class="fas fa-palette text-pink-400 mr-2"></i>Design</div>
+                            <div class="px-3 py-1.5 rounded-lg bg-white/5 text-xs text-gray-300 border border-white/5 whitespace-nowrap flex items-center hover:bg-white/10 transition-colors cursor-help" title="React/Vue Engine"><i class="fab fa-react text-blue-400 mr-2"></i>Frontend</div>
+                            <div class="px-3 py-1.5 rounded-lg bg-white/5 text-xs text-gray-300 border border-white/5 whitespace-nowrap flex items-center hover:bg-white/10 transition-colors cursor-help" title="Node/Python Engine"><i class="fas fa-server text-indigo-400 mr-2"></i>Backend</div>
+                            <div class="px-3 py-1.5 rounded-lg bg-white/5 text-xs text-gray-300 border border-white/5 whitespace-nowrap flex items-center hover:bg-white/10 transition-colors cursor-help" title="WebGL/ThreeJS"><i class="fas fa-cube text-emerald-400 mr-2"></i>3D Engine</div>
+                            <div class="px-3 py-1.5 rounded-lg bg-white/5 text-xs text-gray-300 border border-white/5 whitespace-nowrap flex items-center hover:bg-white/10 transition-colors cursor-help" title="Security Audit"><i class="fas fa-shield-alt text-red-400 mr-2"></i>Security</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Selector Grid -->
+                <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-10">
+                    <button onclick="switchMode('frontend')" id="card-frontend" class="group relative glass p-6 rounded-2xl text-left transition-all duration-300 hover:scale-[1.02] border-indigo-500/50 ring-2 ring-indigo-500/20 bg-indigo-500/10">
+                        <div class="absolute top-4 right-4 text-indigo-400 opacity-100 group-hover:translate-x-1 transition-transform"><i class="fas fa-arrow-right"></i></div>
+                        <div class="w-12 h-12 rounded-xl bg-indigo-500/20 flex items-center justify-center mb-4 text-indigo-400 group-hover:bg-indigo-500 group-hover:text-white transition-colors"><i class="fas fa-laptop-code text-xl"></i></div>
+                        <h3 class="text-lg font-bold text-white mb-1">Frontend</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">React, Next.js, Vue. Pixel-perfect UI generation with Tailwind.</p>
+                    </button>
+                    <button onclick="switchMode('backend')" id="card-backend" class="group relative glass p-6 rounded-2xl text-left transition-all duration-300 hover:scale-[1.02] hover:border-purple-500/50 hover:bg-purple-500/5">
+                        <div class="absolute top-4 right-4 text-gray-600 group-hover:text-purple-400 transition-colors opacity-0 group-hover:opacity-100 group-hover:translate-x-1"><i class="fas fa-arrow-right"></i></div>
+                        <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center mb-4 text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-colors"><i class="fas fa-network-wired text-xl"></i></div>
+                        <h3 class="text-lg font-bold text-white mb-1">Backend API</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">Node.js, Python, Go. Scalable REST & GraphQL.</p>
+                    </button>
+                    <button onclick="switchMode('fullstack')" id="card-fullstack" class="group relative glass p-6 rounded-2xl text-left transition-all duration-300 hover:scale-[1.02] hover:border-orange-500/50 hover:bg-orange-500/5">
+                        <div class="absolute top-4 right-4 text-gray-600 group-hover:text-orange-400 transition-colors opacity-0 group-hover:opacity-100 group-hover:translate-x-1"><i class="fas fa-arrow-right"></i></div>
+                        <div class="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4 text-orange-400 group-hover:bg-orange-500 group-hover:text-white transition-colors"><i class="fas fa-layer-group text-xl"></i></div>
+                        <h3 class="text-lg font-bold text-white mb-1">Full Stack</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">SaaS kits with Auth, DB, Stripe, and Email pre-configured.</p>
+                    </button>
+                    <button onclick="switchMode('3d')" id="card-3d" class="group relative glass p-6 rounded-2xl text-left transition-all duration-300 hover:scale-[1.02] hover:border-emerald-500/50 hover:bg-emerald-500/5">
+                        <div class="absolute top-4 right-4 text-gray-600 group-hover:text-emerald-400 transition-colors opacity-0 group-hover:opacity-100 group-hover:translate-x-1"><i class="fas fa-arrow-right"></i></div>
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center mb-4 text-emerald-400 group-hover:bg-emerald-500 group-hover:text-white transition-colors"><i class="fas fa-cube text-xl"></i></div>
+                        <h3 class="text-lg font-bold text-white mb-1">3D Immersive</h3>
+                        <p class="text-xs text-gray-400 leading-relaxed">Three.js & WebGL scenes. Interactive models and physics.</p>
+                    </button>
+                </div>
+
+                <!-- Workspace Grid with File Explorer, Editor, Terminal -->
+                <div class="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-4 gap-6 mb-20">
+                    <!-- File Explorer -->
+                    <div class="glass rounded-2xl p-4 border border-white/10 overflow-auto custom-scroll hidden xl:block">
+                        <h3 class="text-sm font-semibold text-gray-300 mb-3 flex items-center"><i class="fas fa-folder-open text-indigo-400 mr-2"></i> Explorer</h3>
+                        <div class="space-y-1 text-sm">
+                            <div class="file-tree-item"><i class="far fa-folder-open text-yellow-500 file-tree-icon"></i> src</div>
+                            <div class="pl-6 file-tree-item"><i class="far fa-folder text-yellow-500 file-tree-icon"></i> components</div>
+                            <div class="pl-12 file-tree-item"><i class="far fa-file-code text-blue-400 file-tree-icon"></i> Header.tsx</div>
+                            <div class="pl-12 file-tree-item"><i class="far fa-file-code text-blue-400 file-tree-icon"></i> Hero.tsx</div>
+                            <div class="pl-6 file-tree-item"><i class="far fa-folder text-yellow-500 file-tree-icon"></i> pages</div>
+                            <div class="pl-12 file-tree-item"><i class="far fa-file-code text-blue-400 file-tree-icon"></i> index.tsx</div>
+                            <div class="pl-6 file-tree-item"><i class="far fa-file-code text-blue-400 file-tree-icon"></i> App.tsx</div>
+                            <div class="file-tree-item"><i class="far fa-folder-open text-yellow-500 file-tree-icon"></i> public</div>
+                            <div class="pl-6 file-tree-item"><i class="far fa-file-image text-green-400 file-tree-icon"></i> logo.png</div>
+                            <div class="file-tree-item"><i class="far fa-file text-gray-400 file-tree-icon"></i> package.json</div>
+                        </div>
+                    </div>
+
+                    <!-- Code / 3D Panel (spans 2 columns) -->
+                    <div class="xl:col-span-2 glass rounded-2xl overflow-hidden flex flex-col min-h-[500px] border border-white/10 shadow-2xl">
+                        <!-- Toolbar -->
+                        <div class="bg-[#0b101b] px-4 py-3 border-b border-white/5 flex justify-between items-center">
+                            <div class="flex items-center space-x-3">
+                                <div class="flex space-x-1.5">
+                                    <div class="w-3 h-3 rounded-full bg-red-500/20 border border-red-500/50"></div>
+                                    <div class="w-3 h-3 rounded-full bg-yellow-500/20 border border-yellow-500/50"></div>
+                                    <div class="w-3 h-3 rounded-full bg-green-500/20 border border-green-500/50"></div>
+                                </div>
+                                <span id="project-label" class="ml-2 text-xs font-mono text-gray-400 bg-white/5 px-2 py-0.5 rounded border border-white/5">frontend/src/App.tsx</span>
+                            </div>
+                            <div class="flex space-x-3">
+                                <button id="copy-btn" class="text-xs text-gray-400 hover:text-white flex items-center transition-colors"><i class="far fa-copy mr-1.5"></i>Copy</button>
+                                <div class="w-px h-4 bg-white/10"></div>
+                                <button class="text-xs text-indigo-400 hover:text-indigo-300 flex items-center transition-colors"><i class="far fa-eye mr-1.5"></i>Live Preview</button>
+                            </div>
+                        </div>
+                        <!-- Code View -->
+                        <div id="code-view" class="flex-1 bg-[#0d1117] p-6 overflow-auto custom-scroll relative">
+                            <div class="absolute left-0 top-6 bottom-0 w-12 text-right pr-3 text-gray-600 font-mono text-sm select-none border-r border-white/5 leading-relaxed hidden sm:block">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15</div>
+                            <pre class="pl-0 sm:pl-12 font-mono text-sm leading-relaxed"><code id="code-content" class="language-javascript text-gray-300"></code></pre>
+                        </div>
+                        <!-- 3D View -->
+                        <div id="three-view" class="hidden flex-1 bg-black relative w-full h-full min-h-[400px]">
+                            <canvas id="threeCanvas" class="w-full h-full block outline-none"></canvas>
+                            <div class="absolute top-4 left-4 pointer-events-none"><div class="glass px-3 py-1 rounded-lg text-xs text-white border border-white/10"><i class="fas fa-info-circle mr-2 text-emerald-400"></i> Rendering WebGL 2.0</div></div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Terminal & Actions -->
+                    <div class="flex flex-col gap-6">
+                        <!-- Actions Panel -->
+                        <div class="glass rounded-2xl p-6 border border-white/10">
+                            <h3 class="font-bold text-white mb-4 flex items-center"><i class="fas fa-terminal text-indigo-400 mr-2"></i> Control Center</h3>
+                            <div class="space-y-3">
+                                <button id="btn-download" class="w-full group btn-glow relative overflow-hidden bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-medium py-3 px-4 rounded-xl transition-all shadow-lg shadow-indigo-500/20">
+                                    <span class="relative z-10 flex items-center justify-center"><i class="fas fa-download mr-2"></i> Download Source</span>
+                                    <div id="download-progress" class="absolute left-0 top-0 h-full bg-white/20 w-0 transition-all duration-[2000ms]"></div>
+                                </button>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button onclick="simulateAction('Deploying', 'deployment')" class="glass hover:bg-emerald-500/10 hover:border-emerald-500/30 text-emerald-400 hover:text-emerald-300 border border-white/10 py-3 rounded-xl transition-all flex items-center justify-center font-medium text-sm"><i class="fas fa-rocket mr-2"></i> Deploy</button>
+                                    <button onclick="simulateAction('Scanning', 'security')" class="glass hover:bg-red-500/10 hover:border-red-500/30 text-red-400 hover:text-red-300 border border-white/10 py-3 rounded-xl transition-all flex items-center justify-center font-medium text-sm"><i class="fas fa-bug mr-2"></i> Debug</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Activity Log (Terminal) -->
+                        <div class="glass rounded-2xl p-6 flex-1 flex flex-col border border-white/10 min-h-[300px]">
+                            <div class="flex justify-between items-center mb-4 border-b border-white/5 pb-3">
+                                <h3 class="font-bold text-white text-sm">Agent Activity</h3>
+                                <span class="flex h-2 w-2 relative"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span></span>
+                            </div>
+                            <div id="activity-log" class="space-y-4 overflow-y-auto custom-scroll pr-2 flex-1 max-h-[300px] font-mono text-xs"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <footer class="text-center text-gray-500 text-xs pb-6 pt-6 border-t border-white/5"><p>&copy; 2026 WorldClass AI Builder Pro. Enterprise Grade Security.</p></footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- Floating Chat Button & Panel -->
+    <button id="chat-toggle" class="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white shadow-2xl shadow-indigo-500/40 flex items-center justify-center z-50 hover:scale-110 transition-transform duration-300 btn-glow" aria-label="Open AI assistant"><i class="fas fa-robot text-2xl"></i></button>
+    <div id="chat-panel" class="fixed bottom-24 right-6 w-[90vw] md:w-96 h-[500px] glass rounded-2xl shadow-2xl z-40 transform translate-y-[120%] transition-transform duration-300 flex flex-col overflow-hidden border border-white/10">
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-700 p-4 flex justify-between items-center shrink-0">
+            <div class="flex items-center">
+                <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center mr-3 backdrop-blur-sm"><i class="fas fa-robot text-white text-sm"></i></div>
+                <div><h3 class="font-bold text-white text-sm">AI Architect</h3><p class="text-[10px] text-indigo-200">Always online</p></div>
+            </div>
+            <button id="close-chat" class="text-white/70 hover:text-white transition-colors w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-4 bg-[#0f172a]/80 custom-scroll">
+            <div class="flex items-start">
+                <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center shrink-0 mr-2 text-xs text-white"><i class="fas fa-robot"></i></div>
+                <div class="bg-white/10 border border-white/5 rounded-2xl rounded-tl-none p-3 text-sm text-gray-200 shadow-sm">Hello! I'm ready to help you build. Need to add a payment gateway or optimize the 3D scene?</div>
+            </div>
+        </div>
+        <div class="p-3 border-t border-white/10 bg-[#0f172a] shrink-0">
+            <div class="relative">
+                <input type="text" id="chat-input" placeholder="Ask AI to modify code..." class="w-full bg-gray-800/50 border border-white/10 rounded-xl py-3 pl-4 pr-10 text-sm text-white focus:outline-none focus:border-indigo-500 focus:bg-gray-800 transition-colors">
+                <button id="send-msg" class="absolute right-2 top-2 p-1.5 text-indigo-400 hover:text-white transition-colors rounded-lg hover:bg-white/10"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-20 right-6 z-[60] flex flex-col gap-3 pointer-events-none"></div>
+
+    <script>
+        (function() {
+            // ---------- Templates ----------
+            const templates = {
+                frontend: { label: 'src/components/Hero.tsx', code: `<span class="code-keyword">import</span> React, { useState } <span class="code-keyword">from</span> <span class="code-string">'react'</span>;\n<span class="code-keyword">import</span> { motion } <span class="code-keyword">from</span> <span class="code-string">'framer-motion'</span>;\n\n<span class="code-comment">// Generated by Frontend Agent v2.4</span>\n<span class="code-keyword">export default function</span> <span class="code-function">HeroSection</span>() {\n  <span class="code-keyword">const</span> [isActive, setIsActive] = useState(<span class="code-keyword">false</span>);\n\n  <span class="code-keyword">return</span> (\n    &lt;div className=<span class="code-string">"relative overflow-hidden bg-slate-900 h-screen"</span>&gt;\n      &lt;div className=<span class="code-string">"absolute inset-0 bg-[url('/grid.svg')] opacity-20"</span> /&gt;\n      &lt;motion.div \n        initial={{ opacity: 0, y: 20 }}\n        animate={{ opacity: 1, y: 0 }}\n        className=<span class="code-string">"container mx-auto px-4 py-24 text-center"</span>\n      &gt;\n        &lt;h1 className=<span class="code-string">"text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400"</span>&gt;\n          Build the Future\n        &lt;/h1&gt;\n        &lt;button \n          onClick={() => setIsActive(!isActive)}\n          className=<span class="code-string">"mt-8 px-8 py-3 bg-indigo-600 rounded-full hover:bg-indigo-700 transition"</span>\n        &gt;\n          Get Started\n        &lt;/button&gt;\n      &lt;/motion.div&gt;\n    &lt;/div&gt;\n  );\n}` },
+                backend: { label: 'src/api/routes/users.ts', code: `<span class="code-keyword">import</span> { Router } <span class="code-keyword">from</span> <span class="code-string">'express'</span>;\n<span class="code-keyword">import</span> { UserController } <span class="code-keyword">from</span> <span class="code-string">'../controllers/User'</span>;\n<span class="code-keyword">import</span> { authMiddleware } <span class="code-keyword">from</span> <span class="code-string">'../middleware/auth'</span>;\n\n<span class="code-keyword">const</span> router = Router();\n\nrouter.get(<span class="code-string">'/profile'</span>, authMiddleware, async (req, res) => {\n  <span class="code-keyword">try</span> {\n    <span class="code-keyword">const</span> user = <span class="code-keyword">await</span> UserController.getProfile(req.user.id);\n    res.json({ success: <span class="code-keyword">true</span>, data: user });\n  } <span class="code-keyword">catch</span> (error) {\n    res.status(500).json({ error: <span class="code-string">'Internal Server Error'</span> });\n  }\n});\n\n<span class="code-keyword">export default</span> router;` },
+                fullstack: { label: 'src/lib/database/schema.prisma', code: `<span class="code-comment">// Prisma Schema generated by Database Agent</span>\ndatasource db {\n  provider = <span class="code-string">"postgresql"</span>\n  url      = env(<span class="code-string">"DATABASE_URL"</span>)\n}\n\nmodel User {\n  id        String   @id @default(cuid())\n  email     String   @unique\n  role      Role     @default(USER)\n  projects  Project[]\n  createdAt DateTime @default(now())\n}\n\nmodel Project {\n  id        String   @id @default(uuid())\n  name      String\n  ownerId   String\n  owner     User     @relation(fields: [ownerId], references: [id])\n  status    String   @default(<span class="code-string">"ACTIVE"</span>)\n}` },
+                '3d': { label: 'Viewing: scene_render_01.glb', code: '' }
+            };
+
+            // ---------- State ----------
+            let state = { mode: 'frontend', chatOpen: false };
+
+            // DOM elements
+            const els = {
+                sidebar: document.getElementById('sidebar'),
+                overlay: document.getElementById('mobile-overlay'),
+                codeView: document.getElementById('code-view'),
+                codeContent: document.getElementById('code-content'),
+                threeView: document.getElementById('three-view'),
+                label: document.getElementById('project-label'),
+                log: document.getElementById('activity-log'),
+                cards: {
+                    frontend: document.getElementById('card-frontend'),
+                    backend: document.getElementById('card-backend'),
+                    fullstack: document.getElementById('card-fullstack'),
+                    '3d': document.getElementById('card-3d')
+                }
+            };
+
+            // ---------- Toast ----------
+            function showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                toast.className = `glass px-4 py-3 rounded-lg text-sm text-white flex items-center shadow-xl border-l-4 ${type === 'success' ? 'border-green-500' : type === 'error' ? 'border-red-500' : 'border-indigo-500'} animate-slide-in`;
+                toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'} mr-2"></i> ${message}`;
+                document.getElementById('toast-container').appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            }
+
+            // ---------- Log ----------
+            window.addLogEntry = function(text, type = 'info') {
+                const entry = document.createElement('div');
+                entry.className = 'text-xs border-l-2 pl-2 ' + (type === 'success' ? 'border-green-500 text-green-300' : type === 'error' ? 'border-red-500 text-red-300' : 'border-indigo-500 text-gray-300');
+                entry.innerHTML = `> ${text}`;
+                els.log.appendChild(entry);
+                els.log.scrollTop = els.log.scrollHeight;
+            };
+
+            // ---------- Simulate action (deploy/debug) ----------
+            window.simulateAction = function(action, type) {
+                addLogEntry(`${action} agent triggered...`, 'info');
+                showToast(`${action} initiated`, 'info');
+                setTimeout(() => {
+                    addLogEntry(`${action} completed successfully.`, 'success');
+                    showToast(`${action} completed`, 'success');
+                }, 2000);
+            };
+
+            // ---------- Switch mode ----------
+            window.switchMode = function(mode) {
+                state.mode = mode;
+                updateView(mode);
+                Object.keys(els.cards).forEach(key => {
+                    const card = els.cards[key];
+                    if (key === mode) {
+                        card.classList.add('border-indigo-500/50', 'ring-2', 'ring-indigo-500/20', 'bg-indigo-500/10');
+                    } else {
+                        card.classList.remove('border-indigo-500/50', 'ring-2', 'ring-indigo-500/20', 'bg-indigo-500/10');
+                    }
+                });
+                showToast(`Switched to ${mode} mode`, 'info');
+            };
+
+            function updateView(mode) {
+                if (mode === '3d') {
+                    els.codeView.classList.add('hidden');
+                    els.threeView.classList.remove('hidden');
+                    els.label.textContent = templates['3d'].label;
+                    onWindowResize();
+                } else {
+                    els.threeView.classList.add('hidden');
+                    els.codeView.classList.remove('hidden');
+                    els.label.textContent = templates[mode].label;
+                    els.codeContent.style.opacity = '0';
+                    setTimeout(() => {
+                        els.codeContent.innerHTML = templates[mode].code;
+                        els.codeContent.style.opacity = '1';
+                    }, 200);
+                }
+            }
+
+            // ---------- Three.js ----------
+            let camera, scene, renderer, cube, sphere, particlesMesh;
+            function initThreeJS() {
+                const container = document.getElementById('three-view');
+                const canvas = document.getElementById('threeCanvas');
+                if (!container || !canvas) return;
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x000000);
+                camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+                camera.position.z = 5;
+                renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+                renderer.setSize(container.clientWidth, container.clientHeight);
+                const ambientLight = new THREE.AmbientLight(0x404040, 2);
+                scene.add(ambientLight);
+                const pointLight = new THREE.PointLight(0x6366f1, 2, 100);
+                pointLight.position.set(5, 5, 5);
+                scene.add(pointLight);
+                const pointLight2 = new THREE.PointLight(0x10b981, 2, 100);
+                pointLight2.position.set(-5, -5, 5);
+                scene.add(pointLight2);
+                const geometry = new THREE.BoxGeometry(1.5, 1.5, 1.5);
+                const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0.5, emissive: 0x4f46e5, emissiveIntensity: 0.2 });
+                cube = new THREE.Mesh(geometry, material);
+                scene.add(cube);
+                const geoSphere = new THREE.IcosahedronGeometry(2.5, 1);
+                const matWire = new THREE.MeshBasicMaterial({ color: 0x3b82f6, wireframe: true, transparent: true, opacity: 0.3 });
+                sphere = new THREE.Mesh(geoSphere, matWire);
+                scene.add(sphere);
+                const particlesGeometry = new THREE.BufferGeometry();
+                const particlesCount = 200;
+                const posArray = new Float32Array(particlesCount * 3);
+                for(let i=0; i < particlesCount * 3; i++) posArray[i] = (Math.random() - 0.5) * 15;
+                particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+                const particlesMaterial = new THREE.PointsMaterial({ size: 0.05, color: 0xffffff });
+                particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+                scene.add(particlesMesh);
+                function animate() {
+                    requestAnimationFrame(animate);
+                    if (state.mode === '3d' && !els.threeView.classList.contains('hidden')) {
+                        cube.rotation.x += 0.005; cube.rotation.y += 0.005;
+                        sphere.rotation.x -= 0.002; sphere.rotation.y -= 0.002;
+                        particlesMesh.rotation.y += 0.001;
+                        renderer.render(scene, camera);
+                    }
+                }
+                animate();
+                window.addEventListener('resize', onWindowResize);
+            }
+            function onWindowResize() {
+                const container = document.getElementById('three-view');
+                if (camera && renderer && container && container.clientWidth > 0) {
+                    camera.aspect = container.clientWidth / container.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.clientWidth, container.clientHeight);
+                }
+            }
+
+            // ---------- Chat ----------
+            const chatToggle = document.getElementById('chat-toggle');
+            const chatPanel = document.getElementById('chat-panel');
+            const closeChat = document.getElementById('close-chat');
+            const chatInput = document.getElementById('chat-input');
+            const chatMsgs = document.getElementById('chat-messages');
+            const sendBtn = document.getElementById('send-msg');
+            function toggleChat() { state.chatOpen = !state.chatOpen; chatPanel.style.transform = state.chatOpen ? 'translateY(0)' : 'translateY(120%)'; }
+            chatToggle.addEventListener('click', toggleChat);
+            closeChat.addEventListener('click', toggleChat);
+            function handleSend() {
+                const text = chatInput.value.trim();
+                if (!text) return;
+                // Escape user input to prevent XSS
+                const safeText = text.replace(/[&<>"]/g, function(m) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[m]; });
+                chatMsgs.insertAdjacentHTML('beforeend', `<div class="flex items-end justify-end"><div class="bg-indigo-600 text-white rounded-2xl rounded-tr-none p-3 text-sm max-w-[85%] shadow-md">${safeText}</div></div>`);
+                chatInput.value = '';
+                chatMsgs.scrollTop = chatMsgs.scrollHeight;
+                const typingID = 'typing-' + Date.now();
+                chatMsgs.insertAdjacentHTML('beforeend', `<div id="${typingID}" class="flex items-start"><div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center shrink-0 mr-2 text-xs text-white"><i class="fas fa-robot"></i></div><div class="bg-white/10 rounded-2xl rounded-tl-none p-4 text-sm text-gray-200 w-16 flex justify-center space-x-1"><div class="w-1.5 h-1.5 bg-gray-400 rounded-full typing-dot"></div><div class="w-1.5 h-1.5 bg-gray-400 rounded-full typing-dot"></div><div class="w-1.5 h-1.5 bg-gray-400 rounded-full typing-dot"></div></div></div>`);
+                chatMsgs.scrollTop = chatMsgs.scrollHeight;
+                setTimeout(() => {
+                    const typingEl = document.getElementById(typingID);
+                    if(typingEl) typingEl.remove();
+                    const replies = ["I've updated the architecture.", "Optimizing database queries...", "Component generated.", "Security audit passed."];
+                    const reply = replies[Math.floor(Math.random() * replies.length)];
+                    chatMsgs.insertAdjacentHTML('beforeend', `<div class="flex items-start"><div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center shrink-0 mr-2 text-xs text-white"><i class="fas fa-robot"></i></div><div class="bg-white/10 border border-white/5 rounded-2xl rounded-tl-none p-3 text-sm text-gray-200 shadow-sm">${reply}</div></div>`);
+                    chatMsgs.scrollTop = chatMsgs.scrollHeight;
+                    addLogEntry(`AI: "${text.substring(0,20)}..."`, 'info');
+                }, 1500);
+            }
+            sendBtn.addEventListener('click', handleSend);
+            chatInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') handleSend(); });
+
+            // ---------- Download ----------
+            document.getElementById('btn-download').addEventListener('click', function() {
+                const progress = document.getElementById('download-progress');
+                progress.style.width = '100%';
+                showToast('Bundling source...', 'info');
+                setTimeout(() => {
+                    progress.style.width = '0';
+                    showToast('Download ready (simulated)', 'success');
+                    addLogEntry('Source bundle created.', 'success');
+                }, 2000);
+            });
+
+            // ---------- Copy ----------
+            document.getElementById('copy-btn').addEventListener('click', function() {
+                const text = els.codeContent.innerText;
+                navigator.clipboard?.writeText(text).then(() => showToast('Code copied!', 'success')).catch(() => showToast('Failed to copy', 'error'));
+            });
+
+            // ---------- Theme ----------
+            window.toggleTheme = function() {
+                const html = document.documentElement;
+                html.classList.toggle('dark');
+                const icon = document.querySelector('#theme-toggle i');
+                if (html.classList.contains('dark')) {
+                    icon.className = 'fas fa-moon';
+                    if (document.getElementById('darkModeCheckbox')) document.getElementById('darkModeCheckbox').checked = true;
+                } else {
+                    icon.className = 'fas fa-sun';
+                    if (document.getElementById('darkModeCheckbox')) document.getElementById('darkModeCheckbox').checked = false;
+                }
+                showToast('Theme updated', 'info');
+            };
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+
+            // ---------- Modals ----------
+            window.toggleSettings = function() {
+                document.getElementById('settings-modal').classList.toggle('active');
+            };
+            window.toggleProfile = function() {
+                document.getElementById('profile-modal').classList.toggle('active');
+            };
+
+            // ---------- Brain input ----------
+            document.getElementById('brain-submit').addEventListener('click', function() {
+                const input = document.getElementById('brain-input');
+                const prompt = input.value.trim();
+                if (!prompt) return;
+                showToast('Agents activated', 'success');
+                addLogEntry('Frontend Agent working...', 'info');
+                addLogEntry('Backend Agent optimizing...', 'info');
+                input.value = '';
+                setTimeout(() => {
+                    if (state.mode === '3d') return;
+                    // Simulate code generation by directly setting code (no typewriter to preserve highlighting)
+                    els.codeContent.innerHTML = templates[state.mode].code;
+                    addLogEntry('Code generation complete.', 'success');
+                }, 800);
+            });
+
+            // ---------- Sidebar ----------
+            window.closeSidebar = function() {
+                els.sidebar.classList.add('-translate-x-full');
+                els.overlay.classList.add('hidden');
+            };
+            document.getElementById('sidebar-toggle').addEventListener('click', function() {
+                els.sidebar.classList.toggle('-translate-x-full');
+                els.overlay.classList.toggle('hidden');
+            });
+
+            // ---------- Initialization ----------
+            window.addEventListener('DOMContentLoaded', () => {
+                updateView('frontend');
+                addLogEntry('System initialized. 13 Agents active.', 'system');
+                setTimeout(() => addLogEntry('Frontend Agent installed Tailwind CSS v3.4', 'success'), 800);
+                initThreeJS();
+                // Set initial theme icon
+                const icon = document.querySelector('#theme-toggle i');
+                icon.className = document.documentElement.classList.contains('dark') ? 'fas fa-moon' : 'fas fa-sun';
+            });
+        })();
+    </script>
+</body>
+</html>
